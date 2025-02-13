@@ -1,5 +1,3 @@
-## Tips
-
 Here are some tips to Enhance your coding experience with `player-one.nvim`.
 
 ### Soundtracks
