@@ -10,6 +10,8 @@ When an event occurs (like saving a file or moving the cursor), the theme plays 
 
 See [Sound](https://github.com/jackplus-xyz/player-one.nvim/wiki/Sound) for details of creating a sound.
 
+You can also use the preset [chiptune](https://github.com/jackplus-xyz/player-one.nvim/blob/main/lua/player-one/themes/chiptune.lua) theme as a starting point.
+
 ## Creating a Theme
 
 ```lua
