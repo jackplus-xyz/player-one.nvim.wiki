@@ -95,8 +95,6 @@ require("player-one").play(coin)
 
 `player-one.nvim` provides three different ways to play sounds, each suited for different use cases.
 
-#### Play Modes Overview
-
 ```lua
 local PlayerOne = require("player-one")
 
@@ -248,6 +246,45 @@ local theme = {
   }
 }
 ```
+
+#### Callback Shorthand
+
+For simple sound playback without additional logic, you can use the function name as a string shorthand. If a callback is not provided, it will use "play" as default.
+Here are two equivalent approaches:
+
+- Example
+
+  1.  Using string shorthand
+
+  ```lua
+  -- This configuration will play a simple beep sound when text changes in insert mode
+  {
+    event = "TextChangedI",  -- Triggers when text is changed in insert mode
+    sound = {
+      wave_type = 1,
+      base_freq = 440.0,
+      env_decay = 0.05,
+    },
+    callback = "play"       -- String shorthand for simple playback
+  }
+  ```
+
+  2. Using explicit callback function,
+     This does exactly the same thing as Example 1, but with a custom callback
+
+  ```lua
+  {
+    event = "TextChangedI",
+    sound = {
+      wave_type = 1,
+      base_freq = 440.0,
+      env_decay = 0.05,
+    },
+    callback = function(sound)
+      require('player-one').play(sound) -- Explicitly calling the play function
+    end
+  }
+  ```
 
 #### Custom Callbacks
 
