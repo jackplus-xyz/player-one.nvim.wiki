@@ -8,7 +8,7 @@ The plugin comes with three built-in themes:
 
 When an event occurs (like saving a file or moving the cursor), the theme plays its corresponding sound effect.
 
-And of course, you can create your own theme to customize exactly how your editor sounds.
+See [Sound](https://github.com/jackplus-xyz/player-one.nvim/wiki/Sound) for details of creating a sound.
 
 ## Creating a Theme
 
