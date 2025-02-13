@@ -7,4 +7,4 @@ Welcome to the `player-one.nvim` wiki!
 
 ## Tips
 
-- [Tips](https://github.com/jackplus-xyz/player-one.nvim/wiki/Tip)
+- To level up the immersive experience, see [Tips](https://github.com/jackplus-xyz/player-one.nvim/wiki/Tip)
