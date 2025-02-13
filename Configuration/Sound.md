@@ -1,4 +1,13 @@
-A sound is consist of `event`, `sound` and `callback`
+There are two sound-related types:
+
+1. `PlayerOne.Sound`: A table that defines when and how a sound plays. A theme is consist of these `Sound`.
+
+2. `PlayerOne.SoundParams`:
+   The actual sound parameters (frequency, wave type, etc.)
+
+## `PlayerOne.Sound`
+
+A `Sound` is consist of `event`, `sound` and `callback`. When loading a theme `player-one.nvim` will iterate through each `Sound` and bind them to the desired autocmd event with the callback provided.
 
 ```lua
 ---@class PlayerOne.Sound
@@ -15,12 +24,22 @@ A sound is consist of `event`, `sound` and `callback`
 }
 ```
 
-You can create sounds in two ways:
+### Event
 
-1. Using a Lua table with real units
-2. Using a JSON string from [jsfxr](https://sfxr.me/)
+This field specifies the name of the autocmd event that will trigger a bound command. Autocmd events are hooks that execute commands when certain actions occur in the editor. For example, events such as `BufRead`, `BufWrite`, or `InsertEnter` can be used to run specific commands automatically when a buffer is read, written, or when entering insert mode, respectively.
 
-### Using Lua Table
+For a complete list of events and further details on their behavior, see `:h event`.
+
+### `PlayerOne.SoundParams`
+
+You can create `SoundParams` in two formats:
+
+1.  Using a Lua table with real units
+1.  Using a JSON string from [jsfxr](https://sfxr.me/)
+
+#### Using Lua Table
+
+You can create a sound with real units as a Lua table, for example:
 
 ```lua
 local coin = {
@@ -39,7 +58,11 @@ local coin = {
 require("player-one").play(coin)
 ```
 
-### Using JSON
+#### Using JSON
+
+[jsfxr](https://sfxr.me/) is an online 8 bit sound maker and sfx generator. It's the easiest way to generate a sound. You can use it to generate sounds to your liking. And then press the Serialize button, copy the json shown and used it directly in your table.
+
+For example:
 
 ```lua
 local coin = [[{
@@ -58,11 +81,11 @@ local coin = [[{
 require("player-one").play(coin)
 ```
 
-### Sound Parameters
+#### Sound Parameters
 
 > [!NOTE]
 >
-> 1. The `json` params has a prefix of `p_`
+> 1. Some `json` params has a prefix of `p_`
 > 2. The table uses real units while json uses normalized values (0.0-1.0)
 
 | Parameter     | Unit     | Description                                            | Default |
@@ -91,67 +114,64 @@ require("player-one").play(coin)
 | hpf_freq      | Hz       | High-pass filter cutoff frequency                      | 0.0     |
 | hpf_ramp      | ^sec     | Change in high-pass filter cutoff over time            | 0.0     |
 
-### Callbacks
+### Callback
 
-`player-one.nvim` provides three different ways to play sounds, each suited for different use cases.
+The callback determine the what happen when the event(autocmd) is triggered, for example, you may want to `play` a beep when you move the cursor. `player-one.nvim` provides three different ways to play sounds: `play`, `append`, `play_async`
 
-```lua
-local PlayerOne = require("player-one")
+A quick comparison:
 
--- Play immediately
-PlayerOne.play(sound)
-
--- Queue sound
-PlayerOne.append(sound)
-
--- Play and wait
-PlayerOne.play_async(sound)
-```
+| Mode         | Interrupts Current | Queues Sounds | Blocks Execution |
+| ------------ | ------------------ | ------------- | ---------------- |
+| `play`       | ✅                 | ❌            | ❌               |
+| `append`     | ❌                 | ✅            | ❌               |
+| `play_async` | ✅                 | ✅            | ✅               |
 
 #### `play(sound)`
 
-Plays the sound immediately, interrupting any currently playing sounds. Best for immediate feedback.
+Plays the sound immediately, interrupting any currently playing sounds. Best for immediate feedback or creating a chord.
 
-```lua
--- Simple beep when typing
-{
-  event = "TextChangedI",
-  sound = {
-    wave_type = 1,
-    base_freq = 440.0,
-    env_decay = 0.05,
-  },
-  callback = "play"  -- Immediate feedback
-}
-```
+- Create a simple beep when typing:
 
-```lua
--- Play a C major chord (C4, E4, G4)
-{
-  event = "InsertEnter",
-  sound = {
-    -- C4 (261.63 Hz)
-    {
+  ```lua
+  {
+    event = "TextChangedI",
+    sound = {
       wave_type = 1,
-      base_freq = 261.63,
-      env_decay = 0.1,
+      base_freq = 440.0,
+      env_decay = 0.05,
     },
-    -- E4 (329.63 Hz)
-    {
-      wave_type = 1,
-      base_freq = 329.63,
-      env_decay = 0.1,
+    callback = "play"  -- Immediate feedback
+  }
+  ```
+
+- Play a C major chord (C4, E4, G4):
+
+  ```lua
+  {
+    event = "InsertEnter",
+    sound = {
+      -- C4 (261.63 Hz)
+      {
+        wave_type = 1,
+        base_freq = 261.63,
+        env_decay = 0.1,
+      },
+      -- E4 (329.63 Hz)
+      {
+        wave_type = 1,
+        base_freq = 329.63,
+        env_decay = 0.1,
+      },
+      -- G4 (392.00 Hz)
+      {
+        wave_type = 1,
+        base_freq = 392.00,
+        env_decay = 0.1,
+      }
     },
-    -- G4 (392.00 Hz)
-    {
-      wave_type = 1,
-      base_freq = 392.00,
-      env_decay = 0.1,
-    }
-  },
-  callback = "play"  -- All notes play simultaneously
-}
-```
+    callback = "play"  -- All notes play simultaneously
+  }
+  ```
 
 #### `append(sound)`
 
@@ -186,21 +206,13 @@ Plays the sound and waits for it to complete before continuing. Useful for confi
 }
 ```
 
-#### Comparison
-
-| Mode         | Interrupts Current | Queues Sounds | Blocks Execution |
-| ------------ | ------------------ | ------------- | ---------------- |
-| `play`       | ✅                 | ❌            | ❌               |
-| `append`     | ❌                 | ✅            | ❌               |
-| `play_async` | ✅                 | ✅            | ✅               |
-
 #### Use Cases
 
 - Use `play` for:
 
   - Immediate feedback (typing, cursor movement)
   - Single sound effects
-  - Overriding current sounds
+  - Overlapping sounds
 
 - Use `append` for:
 
@@ -212,40 +224,6 @@ Plays the sound and waits for it to complete before continuing. Useful for confi
   - Confirmation sounds
   - Operation completion alerts
   - Synchronized audio feedback
-
-#### Example
-
-```lua
-local theme = {
-  -- Immediate feedback for typing
-  {
-    event = "TextChangedI",
-    sound = { wave_type = 1, base_freq = 440.0 },
-    callback = "play"
-  },
-
-  -- Musical sequence for startup
-  {
-    event = "VimEnter",
-    sound = {
-      { wave_type = 1, base_freq = 523.25 },
-      { wave_type = 1, base_freq = 659.25 },
-      { wave_type = 1, base_freq = 783.99 },
-    },
-    callback = "append"
-  },
-
-  -- Confirmation for save
-  {
-    event = "BufWritePost",
-    sound = {
-      { wave_type = 1, base_freq = 587.33 },
-      { wave_type = 1, base_freq = 880.00 },
-    },
-    callback = "play_async"
-  }
-}
-```
 
 #### Callback Shorthand
 
@@ -395,3 +373,37 @@ Tips for Custom Callbacks:
 3. Modify sound parameters before playback
 4. Use `vim.defer_fn()` for delayed playback
 5. Access Neovim API for context-aware sounds
+
+#### Example
+
+```lua
+local theme = {
+  -- Immediate feedback for typing
+  {
+    event = "TextChangedI",
+    sound = { wave_type = 1, base_freq = 440.0 },
+    callback = "play"
+  },
+
+  -- Musical sequence for startup
+  {
+    event = "VimEnter",
+    sound = {
+      { wave_type = 1, base_freq = 523.25 },
+      { wave_type = 1, base_freq = 659.25 },
+      { wave_type = 1, base_freq = 783.99 },
+    },
+    callback = "append"
+  },
+
+  -- Confirmation for save
+  {
+    event = "BufWritePost",
+    sound = {
+      { wave_type = 1, base_freq = 587.33 },
+      { wave_type = 1, base_freq = 880.00 },
+    },
+    callback = "play_async"
+  }
+}
+```
