@@ -81,6 +81,32 @@ local coin = [[{
 require("player-one").play(coin)
 ```
 
+#### Multiple Sounds
+
+You can include multiple sounds in one sound table. You can assign different callbacks to play so that it can either be played all at once as a chord or in sequence like a melody.
+
+Here's an example:
+
+```lua
+    sound = {
+      {
+        wave_type = 1,
+        base_freq = 261.63,
+        env_decay = 0.1,
+      },
+      {
+        wave_type = 1,
+        base_freq = 329.63,
+        env_decay = 0.1,
+      },
+      {
+        wave_type = 1,
+        base_freq = 392.00,
+        env_decay = 0.1,
+      }
+    }
+```
+
 #### Sound Parameters
 
 > [!NOTE]
