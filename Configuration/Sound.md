@@ -7,7 +7,13 @@ There are two sound-related types:
 
 ## `PlayerOne.Sound`
 
-A `Sound` is consist of `event`, `sound` and `callback`. When loading a theme `player-one.nvim` will iterate through each `Sound` and bind them to the desired autocmd event with the callback provided.
+A `Sound` is consist of:
+
+- `event`: when to play
+- `sound`: what to play
+- `callback`: how to play (optional)
+
+When loading a theme, `player-one.nvim` will iterate through each `Sound` and bind them to the desired `event` with the `callback` provided.
 
 ```lua
 ---@class PlayerOne.Sound
@@ -26,7 +32,7 @@ A `Sound` is consist of `event`, `sound` and `callback`. When loading a theme `p
 
 ### Event
 
-This field specifies the name of the autocmd event that will trigger a bound command. Autocmd events are hooks that execute commands when certain actions occur in the editor. For example, events such as `BufRead`, `BufWrite`, or `InsertEnter` can be used to run specific commands automatically when a buffer is read, written, or when entering insert mode, respectively.
+This field specifies the name of the [autocmd](https://neovim.io/doc/user/autocmd.html) event that will trigger a command. Autocmd events are hooks that execute commands when certain actions occur in the editor. For example, events such as `BufRead`, `BufWrite`, or `InsertEnter` can be used to run specific commands automatically when a buffer is read, written, or when entering insert mode, respectively.
 
 For a complete list of events and further details on their behavior, see `:h event`.
 
@@ -60,7 +66,7 @@ require("player-one").play(coin)
 
 #### Using JSON
 
-[jsfxr](https://sfxr.me/) is an online 8 bit sound maker and sfx generator. It's the easiest way to generate a sound. You can use it to generate sounds to your liking. And then press the Serialize button, copy the json shown and used it directly in your table.
+[jsfxr](https://sfxr.me/) is an online 8 bit sound maker and sfx generator. It offers an easy way to generate and preview a sound. You can use it to generate sounds to your liking. And then press the Serialize button, copy the json shown and used it directly in your table.
 
 For example:
 
@@ -83,7 +89,7 @@ require("player-one").play(coin)
 
 #### Multiple Sounds
 
-You can include multiple sounds in one sound table. You can assign different callbacks to play so that it can either be played all at once as a chord or in sequence like a melody.
+You can include multiple sounds in one sound table. Then assign different callbacks so that it can either be played all at once as a chord or in sequence like a melody.
 
 Here's an example:
 
